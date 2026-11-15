@@ -224,6 +224,16 @@ select:focus,input:focus{outline:none;border-color:var(--c1);box-shadow:0 0 0 3p
 @keyframes admFall{to{transform:translateY(115vh) rotate(360deg)}}
 @keyframes admSpin{to{transform:rotate(360deg)}}
 #game.admZoom{transform:scale(1.8)}#game.admInv{filter:invert(1) hue-rotate(180deg)}#game.admMirror{transform:scaleX(-1)}#game.admSpin{animation:admSpin 1.2s linear 2}
+/* ===== 데이터 백업/복원 ===== */
+#bkBtn{position:fixed;left:10px;bottom:10px;z-index:250;width:44px;height:44px;min-width:0;padding:0;flex:none;border-radius:50%;border:2px solid #7fe9ff;background:#0d1330e6;color:#7fe9ff;font-size:20px}
+#bkPanel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:500;width:min(360px,92vw);max-height:84vh;overflow:auto;background:#0d0a24f7;border:2px solid #7fe9ff;border-radius:14px;padding:14px;display:none;box-shadow:0 10px 40px #000c}
+#bkPanel.on{display:block}
+#bkPanel h4{color:#7fe9ff;margin-bottom:6px}
+#bkPanel p{font-size:12.5px;line-height:1.5;margin:6px 0;color:#cfd3ee}
+#bkPanel .row{display:flex;gap:6px;margin:6px 0}
+#bkPanel .row button{flex:1;min-width:0;min-height:44px;font-size:13px;padding:4px}
+#bkPanel textarea{width:100%;height:84px;background:#06081c;color:#dfe4ff;border:1px solid #3a4a8a;border-radius:8px;padding:6px;font-size:11px;resize:vertical}
+#bkMsg{min-height:18px;font-size:12.5px;color:#9be7a8}
 </style>
 </head>
 <body>
@@ -353,6 +363,19 @@ select:focus,input:focus{outline:none;border-color:var(--c1);box-shadow:0 0 0 3p
   <button type="button" id="admClose" style="width:100%;margin-top:6px">닫기</button>
 </div>
 <div id="admFx"></div>
+<button id="bkBtn" type="button" title="데이터 백업/복원">💾</button>
+<div id="bkPanel">
+  <h4>💾 데이터 백업 / 복원</h4>
+  <p>계정·점수·리더보드는 <b>이 브라우저, 이 주소</b>에만 저장돼요. 사이트를 새 주소로 올리기 전에 <b>백업</b>하고, 올린 뒤 <b>복원</b>하면 그대로 돌아와요.</p>
+  <div class="row"><button type="button" id="bkDl">📥 파일로 받기</button><button type="button" id="bkCopy">📋 코드 복사</button></div>
+  <div class="row"><button type="button" id="bkFileBtn">📂 파일로 복원</button></div>
+  <input type="file" id="bkFile" accept=".json,application/json,text/plain" style="display:none">
+  <p>폰에서 파일이 불편하면 코드를 복사해서 메모장에 보관해두고, 아래에 붙여넣어 복원하세요.</p>
+  <textarea id="bkText" placeholder="백업 코드를 여기에 붙여넣기"></textarea>
+  <div class="row"><button type="button" id="bkRestore">♻️ 붙여넣은 코드로 복원</button></div>
+  <div id="bkMsg"></div>
+  <button type="button" id="bkClose" style="width:100%;margin-top:6px">닫기</button>
+</div>
 <script>
 const $=id=>document.getElementById(id);
 const CW=960,CHT=540,GY=470,GR=2300,WIN=2;
@@ -399,17 +422,17 @@ const CHARS=[
  {n:"유찬",t:"오토바이",hp:100,sp:290,jp:830,dm:1,bike:1,pc:3,ac:"#ff7043",
   cb:[{dur:.24,hit:[.05,.16],r:88,d:7,kx:200,ky:-90,cd:.06,lg:520},{dur:.24,hit:[.05,.16],r:90,d:8,kx:220,ky:-100,cd:.06,lg:560},{dur:.42,hit:[.12,.28],r:112,d:15,kx:620,ky:-400,cd:.5,lg:700}],
   pr:{v:0,d:0,s:0,n:0,l:0,k:"#fff"}},
- {n:"주원",t:"바람",hp:108,sp:285,jp:840,dm:1,wind:1,pc:2.2,ac:"#b9f6ca",
-  cb:[{dur:.26,hit:[.07,.16],r:120,d:5,kx:420,ky:-60,cd:.06,lg:0},{dur:.26,hit:[.07,.16],r:125,d:5,kx:440,ky:-70,cd:.06,lg:0},{dur:.44,hit:[.14,.28],r:160,d:10,kx:700,ky:-300,cd:.5,lg:0}],
-  pr:{v:520,d:9,s:38,n:1,l:1.3,k:"#b9f6ca",ty:"tor",pi:1,kx:140,ky:-640}},
+ {n:"주원",t:"바람",hp:118,sp:285,jp:840,dm:1,wind:1,pc:2.2,ac:"#b9f6ca",
+  cb:[{dur:.26,hit:[.07,.16],r:125,d:6,kx:420,ky:-60,cd:.06,lg:0},{dur:.26,hit:[.07,.16],r:130,d:6,kx:440,ky:-70,cd:.06,lg:0},{dur:.44,hit:[.14,.28],r:165,d:12,kx:700,ky:-300,cd:.5,lg:0}],
+  pr:{v:540,d:12,s:42,n:1,l:1.4,k:"#b9f6ca",ty:"tor",pi:1,kx:140,ky:-640}},
  {n:"태윤",t:"다크 오라",hp:100,sp:262,jp:815,dm:1,dark:1,pc:4,ac:"#9d6bff",
   cb:[{dur:.3,hit:[.1,.2],r:30,d:2,kx:0,ky:-30,cd:.04,lg:0,nt:1,nd:6},{dur:.3,hit:[.1,.2],r:30,d:2,kx:0,ky:-30,cd:.04,lg:0,nt:1,nd:6},{dur:.52,hit:[.18,.32],r:150,d:10,kx:200,ky:480,cd:.4,lg:0,ctr:1,nt:2,nd:6}],
   pr:{v:0,d:0,s:0,n:0,l:0,k:"#fff"}},
  {n:"서우",t:"전동 휠체어",hp:95,sp:250,jp:760,dm:1,wheel:1,pc:3.2,ac:"#7fd6ff",
   cb:[{dur:.3,hit:[.08,.2],r:92,d:7,kx:260,ky:-110,cd:.06,lg:420},{dur:.3,hit:[.08,.2],r:96,d:8,kx:300,ky:-120,cd:.06,lg:460},{dur:.5,hit:[.14,.3],r:118,d:13,kx:720,ky:-420,cd:.5,lg:620}],
   pr:{v:760,d:7,s:26,n:1,l:1.7,k:"#ff7043",ty:"rk",hm:1}},
- {n:"유주",t:"사랑",hp:135,sp:268,jp:825,dm:1,yuju:1,hid:1,pc:9,ac:"#ff6fa5",
-  cb:[{dur:.3,hit:[.1,.2],r:20,d:0,kx:0,ky:0,cd:.05,lg:0,nt:1,nd:10},{dur:.3,hit:[.1,.2],r:20,d:0,kx:0,ky:0,cd:.05,lg:0,nt:1,nd:10},{dur:.5,hit:[.16,.3],r:20,d:0,kx:0,ky:0,cd:.4,lg:0,nt:3,nd:8}],
+ {n:"유주",t:"사랑",hp:260,sp:305,jp:860,dm:1,yuju:1,hid:1,df:.75,kb:.7,pc:4,ac:"#ff6fa5",
+  cb:[{dur:.3,hit:[.1,.2],r:20,d:0,kx:0,ky:0,cd:.05,lg:0,nt:1,nd:17},{dur:.3,hit:[.1,.2],r:20,d:0,kx:0,ky:0,cd:.05,lg:0,nt:1,nd:17},{dur:.5,hit:[.16,.3],r:20,d:0,kx:0,ky:0,cd:.4,lg:0,nt:3,nd:14}],
   pr:{v:0,d:0,s:0,n:0,l:0,k:"#fff"}}];
 const STG=[
  {n:"기본 훈련장",d:"기믹 없음 · 순수 실력",bg:"plain",a:"#2f3f78",b:"#141a36",f:"#262d4a",gm:"",pl:[[200,360,150],[610,360,150],[405,260,150]]},
@@ -683,11 +706,11 @@ function hurt(v,d,kx,ky,sl,ps,aid,ub){if(v.c.bike&&Math.random()<.3)ctxt(v,"아 
   if(!ub&&v.guard&&v.gb<=0&&Math.sign(kx)===-v.f){
     const at=byId(aid);
     if(v.gt<.16){
-      v.en=Math.min(100,v.en+14);hs=Math.max(hs,.1);shake=Math.max(shake,6);
+      v.en=Math.min(100,v.en+25);hs=Math.max(hs,.1);shake=Math.max(shake,6);
       spark(v.x+v.f*24,v.y-50,"#fff6a8",14);FX.push({x:v.x,y:v.y-115,vx:0,vy:-50,l:.7,t:"패링!!",c:"#fff176"});beep(900,.12,"triangle",.07);
       if(at&&at.alive){if(isAI||at.bot){at.st=.6;at.at=null;at.vx=-Math.sign(kx)*260;FX.push({x:at.x,y:at.y-115,vx:0,vy:-50,l:.7,t:"튕겨냄!",c:"#ff8a80"})}else if(aid!=null)send({t:"pr",v:aid,k:kx})}
       return "p"}
-    v.hp-=Math.max(1,Math.round(d*.2*dfOf(v)));v.gs-=d*3+6;
+    v.hp-=Math.max(1,Math.round(d*.35*dfOf(v)));v.gs-=d*3+6;
     spark(v.x+v.f*24,v.y-50,"#7fe9ff",8);FX.push({x:v.x,y:v.y-110,vx:0,vy:-40,l:.5,t:"막기!",c:"#7fe9ff"});beep(480,.06,"square",.05);
     if(v.gs<=0){v.gs=35;v.gb=1.3;v.st=.75;v.guard=false;v.at=null;v.vx=kx*.9;v.vy=-200;v.gnd=false;shake=Math.max(shake,10);FX.push({x:v.x,y:v.y-130,vx:0,vy:-40,l:.9,t:"가드 브레이크!",c:"#ff5252"});beep(120,.2,"sawtooth",.07)}
     else v.vx=kx*.25;
@@ -852,15 +875,15 @@ function phys(p,dt,i){if(p.uz||p.chm>0)i={};else if(p.rev>0)i=Object.assign({},i
   const free=p.st<=0;
   const gw=free&&!p.at&&p.gnd&&!!i.g&&p.gb<=0&&p.gs>0;
   if(gw&&!p.guard){p.gt=0;beep(220,.05,"triangle",.03)}
-  p.guard=gw;if(gw)p.gt+=dt;else if(p.gb<=0)p.gs=Math.min(100,p.gs+22*dt);
+  p.guard=gw;if(gw){p.gt+=dt;p.gs-=18*dt;p.gsd=.4;if(p.gs<=0){p.gs=35;p.gb=1.3;p.guard=false;FX.push({x:p.x,y:p.y-130,vx:0,vy:-40,l:.9,t:"\uac00\ub4dc \uc18c\uc9c4!",c:"#ff8a65"});beep(160,.15,"sawtooth",.05)}}else{if(p.gsd>0)p.gsd-=dt;else if(p.gb<=0)p.gs=Math.min(100,p.gs+22*dt)}
   let mx=free?(i.r?1:0)-(i.l?1:0):0;if(p.fear>0){p.fear-=dt;const fp=byId(p.fearBy);mx=(free&&fp)?(p.x<fp.x?-1:1):0}
   if(mx&&!p.at&&!gw)p.f=mx;
   if(free){const tv=mx*c.sp*(c.wheel?(p.wc?1:.85):1)*(1+.04*(p.tw||0))*(p.at?(c.twerk?.6:.35):1)*(gw?.25:1)*(p.bot&&D?D.spd:1)*(p.slow>0?.6:1);p.vx+=(tv-p.vx)*Math.min(1,dt*(p.gnd?(p.at?5:(MG.ice?2.4:16)):5))}else p.vx*=1-Math.min(1,dt*1.5);
   if(free&&i.j&&p.jc<(c.jm||2)&&p.sta>=12){spend(p,12);p.vy=-c.jp*(p.jc?.88:1);p.jc++;p.gnd=false;beep(420,.06,"triangle");dust(p.x,p.y,p.jc===1?4:2)}
-  if(c.fly&&free&&!p.gnd&&i.jh&&p.sta>3&&p.y>90){p.vy=Math.max(-300,p.vy-(GR+1500)*dt);p.sta=Math.max(0,p.sta-20*dt);p.sd=.5;if(Math.random()<dt*30)PT.push({x:p.x-p.f*10,y:p.y-30,vx:(Math.random()-.5)*60,vy:60,l:.4,m:.4,c:"#d7ccc8",s:3,dust:1})}
+  if(c.fly&&free&&!p.gnd&&i.jh&&p.sta>3&&p.y>90){p.vy=Math.max(-300,p.vy-(GR+1500)*dt);p.sta=Math.max(0,p.sta-8*dt);p.sd=.5;if(Math.random()<dt*30)PT.push({x:p.x-p.f*10,y:p.y-30,vx:(Math.random()-.5)*60,vy:60,l:.4,m:.4,c:"#d7ccc8",s:3,dust:1})}
   else if(c.glide&&free&&!p.gnd&&p.vy>0&&i.jh)p.vy=Math.min(p.vy,140);
   if(gw){}
-  else if(free&&!p.at&&p.cd<=0&&i.a&&p.sta>=8){spend(p,8);
+  else if(free&&!p.at&&p.cd<=0&&i.a){
     const n=(p.cwin>0&&p.cmb<c.cb.length)?p.cmb+1:1;p.cmb=n;p.cwin=0;
     p.at=mkAt("a",c,n-1);p.cd=p.at.dur+p.at.cd;if(!p.gnd)airAtk(p);
     if(c.twerk){const as=1+.06*(p.tw||0);p.at.dur/=as;p.at.hit=[p.at.hit[0]/as,p.at.hit[1]/as];p.cd/=as;addTw(p,1);beep(200+n*40,.08,"square",.05)}
@@ -942,7 +965,7 @@ update=function(dt){_upd2(dt);
     if(ar&&sp>5)PT.push({x:p.x,y:p.y-45,vx:0,vy:0,l:.18,m:.18,c:p.col+"55",r:20,dust:1});
     if(p.at&&!p._at&&ar){burst(p.x+p.f*30,p.y-50,p.c.ac||"#fff",10,240,0);PT.push({x:p.x+p.f*40,y:p.y-50,vx:0,vy:0,l:.22,m:.22,c:(p.c.ac||"#fff")+"88",r:14,dust:1})}
     if(p.c.dohun&&p.at&&!p._at&&(p.at.k!=="a"||Math.random()<.3))ctxt(p,DH[Math.random()*DH.length|0],"#ffb86b");if(p.c.queen&&p.at&&!p._at&&(p.at.k!=="a"||Math.random()<.4))ctxt(p,QN[Math.random()*QN.length|0],"#ffd54f");if(p===me||p.bot){if(p.sta==null||state==="round")p.sta=100;
-      if(p.at&&!p._at){if(p.sta<=0){p.cd+=.45;ctxt(p,"지침!","#ff8a65")}}
+      if(p.at&&!p._at){if(p.sta<=0&&p.at.k!=="a"){p.cd+=.45;ctxt(p,"지침!","#ff8a65")}}
       else if(!p.at&&p._at&&p._at.k==="a"&&!p._at.hitAny&&!p._at.nt){p.cd+=.25;ctxt(p,"빗나감","#9e9e9e")}
       }
     if(p.c.dark){if(p===me||p.bot){const still=Math.abs(p.x-(p._px==null?p.x:p._px))<.5&&!p.at;p.aut=(p.aut||0)+dt*(still?1:.35);if(p.aut>1.5){p.aut=0;if((p.au||0)<10){p.au=(p.au||0)+1;if(p.au%3===0)ctxt(p,"오라 파밍 ×"+p.au,"#b388ff")}}}
@@ -1163,7 +1186,7 @@ hurt=function(v,d,kx,ky,sl,ps,aid,ub){
     }}
   return r};
 /* ---------- 유주: 러브레터 / 서우의 사랑(매혹) / 서우 소환 ---------- */
-const CHARM_T=2.4,SUM_T=10;
+const CHARM_T=3.5,SUM_T=15;
 function applyCharm(v,by,dur){v.chm=dur;v.chmMax=dur;v.chmBy=by.id;if(isAI||v===me){v.at=null;v.uz=null;v.guard=false}ctxt(v,"\u2665 \ub9e4\ud639!","#ff7bb0")}
 function yujuLove(p){
   ctxt(p,"\uc11c\uc6b0\uc758 \uc0ac\ub791 \u2665","#ff5fb0");p.at=mkAt("s",p.c);
@@ -1179,13 +1202,13 @@ function charmTick(dt){
     if(PT.length<400&&Math.random()<.3)PT.push({t:"\u2665",x:v.x+(Math.random()-.5)*40,y:v.y-70,vx:(Math.random()-.5)*50,vy:-70,l:.8,m:.8,c:"#ff8ad8",dust:1});
     if(v.chm<=0){
       burst(v.x,v.y-60,"#ff5fb0",30,380,80);burst(v.x,v.y-60,"#ffffff",10,240,0);FX.push({x:v.x,y:v.y-60,vx:0,vy:0,l:.45,r:1,c:"#ff5fb0"});shake=Math.max(shake,10);beep(140,.25,"sawtooth",.08);ctxt(v,"\ud558\ud2b8 \ud3ed\ubc1c!!","#ff5fb0");
-      if(auth)hit(v,by,16*by.c.dm,420,-380,v.x<by.x?-1:1,true)}
+      if(auth)hit(v,by,38*by.c.dm,420,-380,v.x<by.x?-1:1,true)}
   }
 }
 function spawnSummon(o){
   const ci=CHARS.findIndex(c=>c.n==="\uc11c\uc6b0");
   const s=mk(-(1000+o.id),0,1,ci);
-  s.c=Object.assign({},CHARS[ci],{dm:.5,sp:280});s.own=o.id;s.team=o.team;s.col="#ff8ad8";
+  s.c=Object.assign({},CHARS[ci],{dm:1.1,sp:340});s.own=o.id;s.team=o.team;s.col="#ff8ad8";
   s.x=s.tx=Math.max(40,Math.min(WW-40,o.x+o.f*70));s.y=s.ty=o.y;s.f=o.f;s.life=SUM_T;s.hp=s.mh=999;s.sta=100;s.bot=false;
   SM=SM.filter(x=>x.own!==o.id);SM.push(s);
   burst(s.x,s.y-45,"#ff8ad8",30,360,80);FX.push({x:s.x,y:s.y-40,vx:0,vy:0,l:.5,r:1,c:"#ff8ad8"})}
@@ -1990,6 +2013,29 @@ addEventListener("keydown",e=>{if(!isAdm()||!me||state==="lobby"||(e.target&&/IN
   else{const km={"1":"rev","2":"frz","3":"slow","4":"fly","5":"pull","6":"dark","7":"rain","8":"horn"}[k];if(km)admSend({k:km});else if(k==="9")admSelf("shield");else if(k==="0")admSelf("heal")}});
 setInterval(()=>{const on=isAdm()&&me&&state!=="lobby"&&P.length>0;$("admBtn").classList.toggle("hide",!on);if(!on)$("admPanel").classList.remove("on")},400);
 </script>
-<script>(function(){const u=["https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js","https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js","https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"];let i=0;function n(){if(window.Peer||i>=u.length)return;const e=document.createElement("script");e.src=u[i++];e.onerror=n;document.head.appendChild(e)}n()})()</script>
+<script>(function(){const u=["https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js","https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js","https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"];let i=0;function n(){if(window.Peer||i>=u.length)return;const e=document.createElement("script");e.src=u[i++];e.onerror=n;document.head.appendChild(e)}n()})()
+/* ===== 스킬 쿨타임 상향 (가벼운 투사체 3.5초 / 강한 스킬 6초) ===== */
+const PC_NEW={"현욱":3.5,"시영":3.5,"승준":3.5,"현우":3.5,"서우":4.5,"승우":6,"현서":6,"준서":6,"재윤":6,"도헌":6,"유찬":6,"주원":4.5,"태윤":6,"재범":8,"유주":4};
+CHARS.forEach(c=>{if(PC_NEW[c.n]!=null)c.pc=PC_NEW[c.n]});
+
+/* ===== 데이터 백업/복원 ===== */
+function bkMake(){const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);d[k]=localStorage.getItem(k)}}catch(e){}return JSON.stringify({app:"hyeonuk-fighter",v:1,t:new Date().toISOString(),data:d})}
+function bkMsg(t,bad){const m=$("bkMsg");m.textContent=t;m.style.color=bad?"#ff8a80":"#9be7a8"}
+function bkRestore(txt){let o;try{o=JSON.parse(String(txt).trim())}catch(e){bkMsg("백업 코드를 읽을 수 없어요",1);return}
+  if(!o||o.app!=="hyeonuk-fighter"||!o.data||typeof o.data!=="object"){bkMsg("이 게임의 백업이 아니에요",1);return}
+  const keys=Object.keys(o.data).filter(k=>typeof o.data[k]==="string");if(!keys.length){bkMsg("백업에 데이터가 없어요",1);return}
+  if(!confirm("백업("+keys.length+"개 항목)으로 복원할까요?\n같은 항목은 백업 내용으로 덮어써져요."))return;
+  try{keys.forEach(k=>localStorage.setItem(k,o.data[k]))}catch(e){bkMsg("저장 실패: 브라우저 저장공간을 확인하세요",1);return}
+  bkMsg("복원 완료! 새로고침해요…");setTimeout(()=>location.reload(),700)}
+$("bkBtn").onclick=()=>{$("bkMsg").textContent="";$("bkPanel").classList.toggle("on")};
+$("bkClose").onclick=()=>$("bkPanel").classList.remove("on");
+$("bkDl").onclick=()=>{try{const b=new Blob([bkMake()],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="hyeonuk-backup-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);bkMsg("백업 파일을 받았어요")}catch(e){bkMsg("파일 저장이 안 되면 '코드 복사'를 써보세요",1)}};
+$("bkCopy").onclick=()=>{const t=bkMake();const ok=()=>bkMsg("코드를 복사했어요. 메모장 등에 붙여넣어 보관하세요");const fb=()=>{const ta=$("bkText");ta.value=t;ta.focus();ta.select();try{document.execCommand("copy");ok()}catch(e){bkMsg("아래 칸의 코드를 직접 복사하세요",1)}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb()};
+$("bkFileBtn").onclick=()=>$("bkFile").click();
+$("bkFile").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>bkRestore(r.result);r.onerror=()=>bkMsg("파일을 읽지 못했어요",1);r.readAsText(f);e.target.value=""};
+$("bkRestore").onclick=()=>bkRestore($("bkText").value);
+setInterval(()=>{const pl=$("wrap").classList.contains("playing");$("bkBtn").classList.toggle("hide",pl);if(pl)$("bkPanel").classList.remove("on")},400);
+</script>
 </body>
 </html>
