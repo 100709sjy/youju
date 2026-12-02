@@ -91,7 +91,7 @@ const b=new Uint8Array(m.w*m.h);for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){let
 if(x<1||y<1||x>=m.w-1||y>=m.h-1)o=1;else if(i==0&&z==7&&y>=82)o=1;else if(!pr.some(p=>Math.abs(p[0]-x)<=2&&Math.abs(p[1]-y)<=2))o=H(x,y,i+1)<Zs[z].ob[2]?1:0;b[y*m.w+x]=o}bl[i]=b});
 const blk=(x,y)=>{const m=MP[cm],tx=x/T|0,ty=y/T|0;return tx<0||ty<0||tx>=m.w||ty>=m.h||bl[cm][ty*m.w+tx]};
 let cm=0,modal=0,now=0,P={x:60*T+16,y:46*T,lv:1,xp:0,gold:100,job:'nov',hp:1,mp:1,hpP:5,mpP:5,face:0,q:null,wp:0,ar:0,en:0,au:0,sp:0,st:[0,0,0,0],bag:[],wt:0,fl:1},cd=[0,0,0],buffT=0,guardT=0,lastAtk=0,projs=[],fxs=[],nums=[],allies=[],sched=[],msgs=[];
-try{const s=JSON.parse(localStorage.getItem('pwo2'));if(s&&J[s.P.job]&&s.cm<20){Object.assign(P,s.P);cm=s.cm}else P.hp=P.mp=9999}catch(e){P.hp=P.mp=9999}
+try{const s=JSON.parse(localStorage.getItem('pwo2'));if(s&&J[s.P.job]&&s.cm<20){Object.assign(P,s.P);cm=s.cm}else{P.hp=P.mp=9999;if(s&&s.P&&s.P.job)window.__pend=s}}catch(e){P.hp=P.mp=9999}
 const mhp=()=>(60+P.lv*22+P.ar*6+P.st[1]*12)*J[P.job].hp|0,mmp=()=>30+P.lv*8+P.st[2]*5,atk=()=>(6+P.lv*2.5+(P.wt==JWT[P.job]?P.wp:0)*(1+P.en*.15)+P.st[0]*1.5)*J[P.job].atk*(now<buffT?1.6:1),need=()=>(15*P.lv+2*P.lv*P.lv)*4,jj=()=>J[P.job];
 P.au=0;if(!P.sp&&P.st.every(v=>!v))P.sp=(P.lv-1)*5;P.hp=Math.min(P.hp,mhp());P.mp=Math.min(P.mp,mmp());
 const zoneAt=(x=P.x,y=P.y)=>MP[cm].zf(x/T|0,y/T|0);
@@ -492,6 +492,7 @@ if(dist<18){gb(240,30,240,10,wb.hp/wb.mhp,'#ff6a3a','#a01c1c','')}
 const mx=VW-128;g.fillStyle='#f33';g.globalAlpha=.6+Math.sin(now/150)*.4;g.fillRect(mx+wb.x/T-3,26+wb.y/T-3,7,7);g.globalAlpha=1;
 if(now-wbAn<4500){const p=(now-wbAn)/4500;g.globalAlpha=p<.15?p/.15:p>.8?(1-p)/.2:1;g.font='bold 26px sans-serif';g.lineWidth=5;g.strokeStyle='#000';g.strokeText('\u26a0 \uc6d4\ub4dc \ubcf4\uc2a4 \ucd9c\ud604!',VW/2,150);g.fillStyle='#ff5a3a';g.fillText('\u26a0 \uc6d4\ub4dc \ubcf4\uc2a4 \ucd9c\ud604!',VW/2,150);g.font='14px sans-serif';g.lineWidth=3;g.strokeText(wb.zn,VW/2,172);g.fillStyle='#fff';g.fillText(wb.zn,VW/2,172);g.globalAlpha=1}};
 </script><script>
+if(window.__pend){const s=window.__pend;window.__pend=0;try{Object.assign(P,s.P);if(!J[P.job])P.job='nov';if(s.cm<20)cm=s.cm;P.hp=Math.min(P.hp,mhp());P.mp=Math.min(P.mp,mmp())}catch(e){}}
 const PM=P.pt||(P.pt=[]),NM=['하늘','바람','별빛','다온','솔','라온','도윤','서연','이안','하린','지후','유나','카이','미르','루나','태오'],GN=['새벽의 검','붉은 달','푸른 번개','은하수','철벽 수호대','그림자 사냥단','황금 사자','별을 쫓는 자들'],T1=['war','mag','arc','rog','pri','sum'],T2=Object.keys(J).filter(k=>J[k].req==30),HEAL=['pri','pal','hea','brd'],ga=()=>P.gd?1+P.gd.lv*.015:1,gneed=l=>l*l*40+60;
 const mkPM=()=>{const lv=Math.max(1,P.lv+rn(7)-3);return{name:NM[rn(NM.length)]+(rn(90)+10),job:lv<10?'nov':lv<30?T1[rn(6)]:T2[rn(T2.length)],lv,x:P.x,y:P.y,cd:0,sk:0,d:1,ph:0}};
 const genMem=()=>Array.from({length:8+rn(5)},()=>({n:NM[rn(NM.length)]+(rn(90)+10),lv:Math.max(1,P.lv+rn(21)-8),on:Math.random()<.5}));
@@ -551,7 +552,7 @@ const u4=update;update=function(dt){if(!modal){if(P.pet=='fy'&&P.pets.includes('
 const d4=draw;draw=function(){d4();if(P.skp>0){g.font='bold 11px sans-serif';g.textAlign='right';g.fillStyle='#8cf';g.fillText('\ud83d\udcd8'+P.skp,202,90)}};
 ui();
 </script><script>
-P.pets=[];P.pet=null;
+
 function bagUI(){if(modal)return;const ov=$('ov');ov.innerHTML='';const d=document.createElement('div');d.style.cssText='max-height:88vh;overflow:auto';const RC=['#9a9a9a','#4cc04c','#4a9aff','#c060ff','#ff9a2a'],jt=JWT[P.job],cl=()=>{ov.style.display='none';modal=0},
 ok=it=>it.k=='a'||it.t==jt,cur=it=>it.k=='w'?(P.wt==jt?P.wp:0):P.ar,nm=(r,k,t,pw)=>'<span style="color:'+RC[r]+';font-weight:700">'+RN[r]+' '+(k=='w'?WN[t]:'\ubc29\uc5b4\uad6c')+' +'+pw+'</span>',
 btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='min-height:34px;padding:2px 8px;white-space:nowrap';b.onclick=()=>{cl();f()};return b},
@@ -800,5 +801,120 @@ const dl0=dlg;dlg=function(h,b){if(h==='<b>📋 메뉴</b>')b.push(['📜 퀘스
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.repeat||e.ctrlKey||e.metaKey)return;if(e.key.toLowerCase()=='j')journal()});
 const mg=[...document.querySelectorAll('.grp')].find(g=>g.contains(document.getElementById('bc')));
 if(mg){const b=document.createElement('button');b.className='dsk';b.innerHTML='퀘스트<span class="hk"> J</span>';b.onclick=()=>journal();mg.appendChild(b)}
+})();
+</script><script>
+(()=>{
+/* ===== 보충: 출석 체크 · 스탯 초기화 · 상점 대량 구매 · 위험 경고 ===== */
+const td=(o=0)=>{const d=new Date();d.setDate(d.getDate()-o);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const A=()=>P.att||(P.att={d:'',s:0,t:0});
+function attUI(){if(modal)return;const a=A(),done=a.d===td(),nx=done?a.s:(a.d===td(1)?a.s+1:1),day=(nx-1)%7+1,gd=day==7?1500:200*day;
+const rw=g=>'💰'+g+'G · 포션 HP/MP 각 3개'+(day==7?' · 스킬P +2 · 스탯P +1':'');
+let h='<b>📅 출석 체크</b><br>연속 출석 <b>'+(done||a.d===td(1)?a.s:0)+'</b>일 · 누적 '+a.t+'일<br><small>7일차마다 특별 보상 · 하루라도 거르면 1일차부터</small><hr>';
+h+=done?'오늘은 이미 받았어요. 내일 또 만나요!':'오늘 보상 ('+day+'일차): '+rw(gd);
+h+='<hr><small>🗼 시련의 탑 최고 '+(P.tb|0)+'층 · 처치 '+(P.kc|0)+'마리</small>';
+dlg(h,done?[]:[['출석 보상 받기',()=>{a.s=nx;a.d=td();a.t++;P.gold+=gd;P.hpP+=3;P.mpP+=3;if(day==7){P.skp=(P.skp|0)+2;P.sp+=1}log('📅 출석 '+a.s+'일차 보상! +'+gd+'G');save()}]])}
+function resetSt(){if(modal)return;const c=P.lv*100,u=P.st.reduce((x,y)=>x+y,0);
+dlg('<b>🔄 스탯 초기화</b><br>'+(u?'투자한 스탯 '+u+'포인트를 모두 돌려받아요.<br>비용 <b>'+c+'G</b> (보유 '+P.gold+'G)':'초기화할 스탯이 없어요.'),u?[['초기화하기 ('+c+'G)',()=>{if(P.gold<c)return log('골드가 부족해요');P.gold-=c;P.sp+=u;P.st=[0,0,0,0];P.hp=Math.min(P.hp,mhp());P.mp=Math.min(P.mp,mmp());log('🔄 스탯 포인트 '+u+' 반환 (C키)');save()}]]:[])}
+const d5=dlg;dlg=function(h,b){if(h==='<b>📋 메뉴</b>')b.push(['📅 출석 체크'+(A().d===td()?'':' ❗'),attUI],['🔄 스탯 초기화',resetSt]);
+else if(typeof h=='string'&&h.indexOf('<b>🛒 마을 상점</b>')==0)b.push(['HP·MP포션 각 20개 (180G)',()=>buy(180,()=>{P.hpP+=20;P.mpP+=20})]);d5(h,b)};
+/* HP 위험 시 화면 가장자리 붉게 */
+const d6=draw;draw=function(){d6();try{const r=P.hp/mhp();if(r<.3&&!modal){const a=(.3-r)/.3*.35+Math.sin(now/180)*.05,gr=g.createRadialGradient(VW/2,VH/2,VH*.35,VW/2,VH/2,VW*.6);gr.addColorStop(0,'rgba(200,0,0,0)');gr.addColorStop(1,'rgba(200,0,0,'+Math.max(0,a)+')');g.fillStyle=gr;g.fillRect(0,0,VW,VH)}}catch(e){}};
+setTimeout(()=>{if(A().d!==td())log('📅 오늘 출석 보상이 있어요! (메뉴 Esc → 출석 체크)')},3500);
+})();
+</script><script>
+(()=>{
+/* ===== 히든 던전 3개 · 보물 상자 · 콤보 ===== */
+const HD=[
+{k:'a',x:84,y:34,n:'황금 보물고',L:35,a:'#7a6a2a',b:'#6e5f25',ob:['#c8a020','r',.1],dt:['#ffd040','d'],pc:['#ffe070',2,-10,2],m:[['미믹','#e8b030'],['골드 골렘','#d8a020']],bs:['황금왕 미다스','#ffd040',42]},
+{k:'b',x:24,y:86,n:'망각의 도서관',L:55,a:'#3a3060',b:'#322a56',ob:['#8a7ab0','i',.09],dt:['#c8b8ff','d'],pc:['#c8b8ff',3,-8,2],m:[['유령 사서','#b8c8ff'],['마도서 골렘','#8a7ab0']],bs:['금서의 왕 아카샤','#a080ff',62]},
+{k:'c',x:112,y:62,n:'고대 용의 무덤',L:75,a:'#4a3a32',b:'#42342d',ob:['#d8d0b0','r',.1],dt:['#e8e0c0','d'],pc:['#e0d8c0',2,-6,2],m:[['뼈용 새끼','#d8d0b0'],['데스나이트','#6a6a8a']],bs:['뼈용왕 사르곤','#e8e0c0',82]}];
+const base=MP.length,z0=Zs.length;
+HD.forEach((o,j)=>{const z=z0+j,i=base+j;o.i=i;o.z=z;
+Zs.push({n:o.n,a:o.a,b:o.b,ob:o.ob,m:o.m,lv:o.L});DT[z]=o.dt;PC[z]=o.pc;
+TL[z]=[0,1,2,3].map(v=>mkTL(z,v));OB[z]='ctr'.includes(o.ob[1])?mkOb2(z):mkOb(z);
+const w=60,h=44;MP.push({n:o.n,w,h,zf:()=>z,sp:[30,38],bs:o.bs});mons.push([]);
+const b=new Uint8Array(w*h),pr=[[30,38],[30,8],[30,41]];
+for(let y=0;y<h;y++)for(let x=0;x<w;x++)b[y*w+x]=(x<1||y<1||x>=w-1||y>=h-1)?1:pr.some(p=>Math.abs(p[0]-x)<=2&&Math.abs(p[1]-y)<=2)?0:H(x,y,i+1)<o.ob[2]?1:0;
+bl[i]=b;
+for(let t=0,n=0;t<9000&&n<42;t++){const x=1+rn(w-2),y=1+rn(h-2);if(b[y*w+x]||Math.hypot(x-30,y-38)<6||Math.hypot(x-30,y-8)<4)continue;mons[i].push(mk(i,z,x,y));n++}
+mons[i].push(mk(i,z,30,8,o.bs));
+for(let a=-2;a<=2;a++)for(let c=-2;c<=2;c++)bl[0][(o.y+c)*120+o.x+a]=0});
+P.hd=P.hd||{};P.hdc=P.hdc||{};P.tr=P.tr||{};
+const DS=new Date().toDateString();if(P.trd!==DS){P.tr={};P.trd=DS}
+const addP=o=>PT.push({m:0,x:o.x,y:o.y,to:o.i,tx:30,ty:38,l:o.n+' (Lv'+o.L+'+) ✨히든'},{m:o.i,x:30,y:41,to:0,tx:o.x,ty:o.y+1,l:'대륙으로 돌아가기'});
+HD.forEach(o=>{if(P.hd[o.k])addP(o)});
+const CH=Array.from({length:14},(_,k)=>{const x=4+(H(k,1,77)*110|0),y=4+(H(k,2,77)*74|0);bl[0][y*120+x]=0;return{k,x,y}});
+function openC(c){P.tr[c.k]=1;const r=Math.random(),n=Object.keys(P.tr).length;let t;
+if(r<.4){const v=Math.round(80+P.lv*40);P.gold+=v;t=v+'G'}else if(r<.7){P.hpP+=4;P.mpP+=4;t='포션 HP/MP 각 4개'}else if(r<.92){const it=mkItem(P.lv+4,1);P.bag.push(it);equipBest();t=iname(it)}else if(typeof egg=='function'){egg();t='펫 알'}else{P.skp=(P.skp|0)+1;t='스킬P +1'}
+log('🎁 보물 상자! '+t+' ('+n+'/'+CH.length+')');fxA(c.x*T+16,c.y*T+16,40,'#ffd040',600);
+if(n==CH.length&&!P.trAll){P.trAll=1;P.skp=(P.skp|0)+3;P.sp+=2;log('🏆 보물 전부 발견! 스킬P+3 · 스탯P+2')}save()}
+fxs.push({get x(){if(this.fr===now)return 0;this.fr=now;if(cm!=0)return 0;
+for(const c of CH){if(P.tr[c.k])continue;const x=c.x*T+16,y=c.y*T+16;if(Math.abs(x-P.x)>340||Math.abs(y-P.y)>220)continue;g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x-9,y+6,18,4);g.fillStyle='#5a3418';g.fillRect(x-8,y-6,16,12);g.fillStyle='#c8902a';g.fillRect(x-8,y-6,16,4);g.fillStyle='#ffe27a';g.fillRect(x-2,y-2,4,4);g.globalAlpha=.5+Math.sin(now/200+c.k)*.4;g.fillStyle='#fff';g.fillRect(x+6,y-10,2,2);g.globalAlpha=1}
+for(const o of HD){if(P.hd[o.k])continue;const x=o.x*T+16,y=o.y*T+16,d=Math.hypot(x-P.x,y-P.y);if(d>7*T)continue;g.globalAlpha=(1-d/(7*T))*.8;g.fillStyle='#c8f';for(let i=0;i<6;i++){const a=now/500+i*1.05;g.fillRect(x+Math.cos(a)*(14+i*2),y+Math.sin(a*1.3)*(12+i)-i*2,3,3)}g.globalAlpha=1}
+return 0},y:0,r:0,c:'#fff',t0:now,d:1e13});
+const u8=update;update=function(dt){u8(dt);if(modal||cm!=0)return;
+for(const o of HD)if(!P.hd[o.k]&&Math.hypot(o.x*T+16-P.x,o.y*T+16-P.y)<1.8*T){P.hd[o.k]=1;addP(o);log('✨ 숨겨진 던전 발견: '+o.n+'!');fxA(o.x*T+16,o.y*T+16,60,'#c8f',900);save()}
+for(const c of CH)if(!P.tr[c.k]&&Math.hypot(c.x*T+16-P.x,c.y*T+16-P.y)<28)openC(c)};
+let cbN=0,cbT=0;
+const k0=onKill;onKill=function(m){k0(m);cbN=now-cbT<6000?cbN+1:1;cbT=now;if(cbN%10==0){const x=P.lv*20*(cbN/10)|0;P.gold+=x;num(P.x,P.y-30,cbN+'콤보! +'+x+'G','#fd2')}
+const o=HD.find(h=>h.i==cm);if(o&&m.boss){GI.push({it:mkItem(m.L+6,1),x:m.x+16,y:m.y,cm,t0:now,ph:1});if(!P.hdc[o.k]){P.hdc[o.k]=1;P.gold+=o.L*300;P.skp=(P.skp|0)+2;P.sp+=1;log('🏆 '+o.n+' 최초 클리어! '+o.L*300+'G · 스킬P+2 · 스탯P+1')}else log('🏆 '+o.n+' 재클리어!');save()}};
+const s8=save;save=function(){const o=HD.find(h=>h.i==cm);if(o){const c=cm,x=P.x,y=P.y;cm=0;P.x=o.x*T+16;P.y=(o.y+1.5)*T;try{s8()}finally{cm=c;P.x=x;P.y=y}}else s8()};
+function logUI(){if(modal)return;dlg('<b>🗝 탐험 기록</b><br>보물 상자 '+Object.keys(P.tr).length+'/'+CH.length+' <small>(매일 초기화)</small><hr>'+HD.map(o=>P.hd[o.k]?(P.hdc[o.k]?'✅ ':'🌀 ')+o.n+' Lv'+o.L+'+':'❔ ??? (미발견)').join('<br>')+'<hr><small>힌트: 대륙을 탐험하다 보면 보랏빛 반짝임이 보여요.</small>',[])}
+const d7=dlg;dlg=function(h,b){if(h==='<b>📋 메뉴</b>')b.push(['🗝 탐험 기록',logUI]);d7(h,b)};
+})();
+</script><script>
+(()=>{
+/* ===== 신규 맵 6개 (대규모 던전, 중간보스+최종보스) ===== */
+const NM=[
+{k:'m1',x:40,y:24,n:'달토끼 언덕',L:6,a:'#6a7a9a',b:'#5f6f90',ob:['#c8d0f0','t',.08],dt:['#fff','d'],pc:['#fff',2,-6,2],m:[['달토끼 새끼','#f0e8f0'],['달 버섯','#d8a8e8']],mb:['월광 늑대','#c8d0ff',9],bs:['달토끼 왕','#fff0f8',12]},
+{k:'m2',x:96,y:58,n:'해적 소굴',L:20,a:'#7a6a4a',b:'#6e5f42',ob:['#5a3a1c','r',.1],dt:['#c8a060','g'],pc:['#e8d8a0',3,-3,1.5],m:[['해적 게','#e0603a'],['유령 해적','#a8c8e8']],mb:['해골 기사','#c8c8d8',24],bs:['해적왕 블랙본','#2a2a3a',28]},
+{k:'m3',x:70,y:26,n:'천공 정원',L:40,a:'#8ad0a0',b:'#7cc494',ob:['#ff9ac8','c',.1],dt:['#fff','d'],pc:['#ffe8f8',3,-6,2],m:[['구름 정령','#ffffff'],['정원 골렘','#7ac870']],mb:['꽃의 수호자','#ff9ac8',44],bs:['천공의 왕 아르카','#9ad8ff',50]},
+{k:'m4',x:44,y:52,n:'기계 도시',L:50,a:'#4a5260',b:'#434a58',ob:['#8a94a8','i',.09],dt:['#7ac0f0','g'],pc:['#9ad0ff',4,-4,1.5],m:[['고철 골렘','#a0a8b8'],['전기 정령','#ffe040']],mb:['중장갑 기사','#7888a0',54],bs:['기계왕 오메가','#d0d8e8',60]},
+{k:'m5',x:104,y:30,n:'지옥 불길',L:70,a:'#4a1a1a',b:'#411515',ob:['#a02a1a','r',.11],dt:['#ff6a2a','c'],pc:['#ff8a2a',3,-24,2],m:[['지옥 악마','#e03030'],['불꽃 박쥐','#ff7a2a']],mb:['지옥 기사','#802020',74],bs:['지옥왕 아몬','#ff4020',80]},
+{k:'m6',x:8,y:38,n:'신들의 황혼',L:90,a:'#5a4a7a',b:'#504270',ob:['#ffd890','i',.08],dt:['#ffe8a0','d'],pc:['#ffe8b0',2,-10,2.5],m:[['황혼 천사','#ffd8a0'],['타락 기사','#6a4a8a']],mb:['황혼의 수호자','#ffb060',94],bs:['신들의 왕 오딘','#ffe8a0',100]}];
+const base=MP.length,z0=Zs.length;P.mc=P.mc||{};
+NM.forEach((o,j)=>{const z=z0+j,i=base+j,w=70,h=50;o.i=i;
+Zs.push({n:o.n,a:o.a,b:o.b,ob:o.ob,m:o.m,lv:o.L});DT[z]=o.dt;PC[z]=o.pc;
+TL[z]=[0,1,2,3].map(v=>mkTL(z,v));OB[z]='ctr'.includes(o.ob[1])?mkOb2(z):mkOb(z);
+MP.push({n:o.n,w,h,zf:()=>z,sp:[35,44],bs:o.bs});mons.push([]);
+const b=new Uint8Array(w*h),pr=[[35,44],[35,47],[35,8],[35,26]];
+for(let y=0;y<h;y++)for(let x=0;x<w;x++)b[y*w+x]=(x<1||y<1||x>=w-1||y>=h-1)?1:pr.some(p=>Math.abs(p[0]-x)<=2&&Math.abs(p[1]-y)<=2)?0:H(x,y,i+7)<o.ob[2]?1:0;
+bl[i]=b;
+for(let t=0,n=0;t<12000&&n<60;t++){const x=1+rn(w-2),y=1+rn(h-2);if(b[y*w+x]||Math.hypot(x-35,y-44)<6||Math.hypot(x-35,y-8)<4||Math.hypot(x-35,y-26)<4)continue;mons[i].push(mk(i,z,x,y));n++}
+mons[i].push(mk(i,z,35,26,o.mb));mons[i].push(mk(i,z,35,8,o.bs));
+for(let a=-2;a<=2;a++)for(let c=-2;c<=2;c++)bl[0][(o.y+c)*120+o.x+a]=0;
+PT.push({m:0,x:o.x,y:o.y,to:i,tx:35,ty:44,l:o.n+' (Lv'+o.L+'+)'},{m:i,x:35,y:47,to:0,tx:o.x,ty:o.y+1,l:'대륙으로 돌아가기'})});
+const k1=onKill;onKill=function(m){k1(m);const o=NM.find(h=>h.i==cm);if(o&&m.boss){GI.push({it:mkItem(m.L+5,1),x:m.x+16,y:m.y,cm,t0:now,ph:2});if(m.name==o.bs[0]){if(!P.mc[o.k]){P.mc[o.k]=1;P.gold+=o.L*250;P.skp=(P.skp|0)+1;P.sp+=1;log('🏆 '+o.n+' 최초 클리어! '+o.L*250+'G · 스킬P+1 · 스탯P+1')}else log('🏆 '+o.n+' 재클리어!')}else log('⚔ 중간 보스 격파! 최종 보스가 기다려요');save()}};
+const s9=save;save=function(){const o=NM.find(h=>h.i==cm);if(o){const c=cm,x=P.x,y=P.y;cm=0;P.x=o.x*T+16;P.y=(o.y+1.5)*T;try{s9()}finally{cm=c;P.x=x;P.y=y}}else s9()};
+function mapList(){if(modal)return;dlg('<b>🗺 던전 목록</b><br><small>대륙 곳곳의 포탈로 입장 · 중간/최종 보스 2마리</small><hr>'+NM.slice().sort((a,b)=>a.L-b.L).map(o=>(P.mc[o.k]?'✅ ':P.lv>=o.L?'⚔ ':'🔒 ')+o.n+' Lv'+o.L+'+ — 최종 보스 '+o.bs[0]).join('<br>')+'<hr><small>✅ 클리어 · ⚔ 도전 가능 · 🔒 레벨 부족. 미니맵의 보라색 점이 포탈이에요.</small>',[])}
+const d9=dlg;dlg=function(h,b){if(h==='<b>📋 메뉴</b>')b.push(['🗺 던전 목록',mapList]);d9(h,b)};
+})();
+</script><script>
+(()=>{
+/* ===== 스탯 포인트 획득 난이도 상향: 레벨당 2P (10레벨마다 5P) ===== */
+const lg9=log;log=function(s){if(typeof s=='string'&&s.indexOf('스탯 포인트 +5')==0)return;lg9(s)};
+const lv9=lvchk;lvchk=function(){const b=P.sp,o=P.lv;lv9();const n=P.lv-o;if(n>0){let a=0;for(let L=o+1;L<=P.lv;L++)a+=L%10==0?5:2;P.sp=b+a;log('📊 스탯 포인트 +'+a+' (C키)');save()}};
+})();
+</script><script>
+(()=>{
+/* ===== 황금 슬라임 이벤트 · 몬스터 도감 ===== */
+P.dex=P.dex||{};P.dr=P.dr||{};if(!Array.isArray(P.pets))P.pets=[];
+let evT=0;
+const u7=update;update=function(dt){u7(dt);if(modal)return;if(!evT)evT=now+150000;
+const L=mons[0];for(let i=L.length-1;i>=0;i--){const m=L[i];if(m.ev&&(m.dead||now>m.exp)){if(!m.dead)log('💨 황금 슬라임이 사라졌어요...');L.splice(i,1)}}
+if(now>evT){evT=now+240000+rn(120000);if(cm==0&&zoneAt()!=0&&!L.some(m=>m.ev)){for(let t=0;t<30;t++){const a=Math.random()*6.28,d=(6+rn(5))*T,tx=(P.x+Math.cos(a)*d)/T|0,ty=(P.y+Math.sin(a)*d)/T|0;if(tx<2||ty<2||tx>117||ty>87||bl[0][ty*120+tx])continue;const z=MP[0].zf(tx,ty);if(z==0||(z==7&&ty>=82))continue;
+const Lv=Math.max(5,P.lv),m=mk(0,z,tx,ty,['황금 슬라임','#ffd040',Lv]);m.ev=1;m.exp=now+90000;m.atk*=.4;m.hp=m.mhp=(20+Lv*16)*3;m.gd=(2+Lv)*40;L.push(m);log('✨ 황금 슬라임 출현! 90초 안에 잡으세요 ('+Zs[z].n+' 근처)');fxA(m.x,m.y,50,'#ffd040',900);break}}}};
+const k2=onKill;onKill=function(m){k2(m);const n=m.name;P.dex[n]=(P.dex[n]|0)+1;const c=P.dex[n];
+[[30,'g'],[100,'s'],[300,'p']].forEach(([t,k])=>{const id=n+t;if(c>=t&&!P.dr[id]){P.dr[id]=1;if(k=='g'){const v=m.L*100;P.gold+=v;log('📖 '+n+' '+t+'마리 도감 보상 +'+v+'G')}else if(k=='s'){P.skp=(P.skp|0)+1;log('📖 '+n+' 100마리! 스킬P +1')}else{P.sp+=1;P.skp=(P.skp|0)+1;log('📖 '+n+' 300마리! 스킬P+1 · 스탯P+1')}}});
+if(m.ev){log('🌟 황금 슬라임 처치! 보상 획득')}};
+function dexUI(){if(modal)return;const a=Object.entries(P.dex).sort((x,y)=>y[1]-x[1]);dlg('<b>📖 몬스터 도감</b> ('+a.length+'종)<br><small>30·100·300마리 처치 시 보상</small><div style="max-height:50vh;overflow:auto;margin-top:6px">'+(a.length?a.map(([n,c])=>n+' — '+c+'마리'+(c>=300?' ✅':' <small>(다음 '+(c<30?30:c<100?100:300)+')</small>')).join('<br>'):'아직 처치 기록이 없어요')+'</div>',[])}
+const d8=dlg;dlg=function(h,b){if(h==='<b>📋 메뉴</b>')b.push(['📖 몬스터 도감',dexUI]);d8(h,b)};
+})();
+</script><script>
+(()=>{
+/* ===== 저장 코드 내보내기/가져오기 (백업·주소 이전용) ===== */
+const enc=()=>{try{const o={P:JSON.parse(JSON.stringify(P)),cm:0};return btoa(unescape(encodeURIComponent(JSON.stringify(o))))}catch(e){return''}};
+function svUI(){if(modal)return;const c=enc();dlg('<b>💾 저장 코드</b><br><small>브라우저/주소가 달라도 캐릭터를 옮길 수 있어요. 코드를 메모장에 보관해 두세요.</small><textarea readonly rows=5 style="width:100%;margin-top:6px;font-size:11px" onclick="this.select()">'+c+'</textarea>',[['클립보드에 복사',()=>{try{navigator.clipboard.writeText(c);log('💾 저장 코드 복사됨')}catch(e){log('직접 선택해 복사해 주세요')}}],['코드로 불러오기',()=>{const t=prompt('저장 코드를 붙여넣으세요 (현재 캐릭터는 덮어써져요)');if(!t)return;try{const o=JSON.parse(decodeURIComponent(escape(atob(t.trim()))));if(!o.P||typeof o.P.lv!='number')throw 0;const s=JSON.stringify({P:o.P,cm:0});localStorage.setItem('pwo2',s);const u=localStorage.getItem('pwo_cur');if(u)localStorage.setItem('pwo_save_'+u,s);location.reload()}catch(e){log('올바른 저장 코드가 아니에요')}}]])}
+const d9=dlg;dlg=function(h,b){if(h==='<b>📋 메뉴</b>')b.push(['💾 저장 코드(백업)',svUI]);d9(h,b)};
 })();
 </script></body></html>
